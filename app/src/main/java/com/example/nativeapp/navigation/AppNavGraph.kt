@@ -7,7 +7,7 @@ import androidx.navigation.compose.composable
 import com.example.nativeapp.ui.screens.countries.CountriesScreen
 import com.example.nativeapp.ui.screens.splash.SplashScreen
 
-object Routes {
+object Routes { // we use object to make it a singleton
     const val SPLASH = "splash"
     const val COUNTRIES = "countries"
 }
@@ -21,9 +21,9 @@ fun AppNavGraph(navController: NavHostController) {
         composable(Routes.SPLASH) {
             SplashScreen(
                 onNavigateToCountries = {
-                    navController.navigate(Routes.COUNTRIES) {
+                     navController.navigate(Routes.COUNTRIES) {
                         popUpTo(Routes.SPLASH) { inclusive = true }
-                    }
+                     }
                 }
             )
         }

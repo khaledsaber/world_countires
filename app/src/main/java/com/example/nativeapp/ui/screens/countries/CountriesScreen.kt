@@ -54,8 +54,8 @@ fun CountriesScreen(
             )
         }
     ) { innerPadding ->
-        when {
-            uiState.isLoading -> {
+        when(val state = uiState) {
+            CountriesUiState.Loading -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -66,14 +66,38 @@ fun CountriesScreen(
                 }
             }
 
-            else -> CountryList(
-                countries = uiState.countries,
+            is CountriesUiState.Success -> CountryList(
+                countries = state.countries,
                 contentPadding = innerPadding
             )
+
+         is CountriesUiState.Error -> {
+             CenteredBox( innerPadding){
+                 Text(
+                     text = state.message,
+                     style = MaterialTheme.typography.bodyMedium,
+                     color = MaterialTheme.colorScheme.error
+                 )
+             }
+         }
         }
     }
 }
 
+@Composable
+private fun CenteredBox(
+    padding: PaddingValues,
+    content: @Composable () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding),
+        contentAlignment = Alignment.Center
+    ) {
+        content()
+    }
+}
 @Composable
 private fun CountryList(
     countries: List<Country>,

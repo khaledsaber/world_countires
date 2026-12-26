@@ -33,6 +33,7 @@ fun SplashScreen(
         if (isReady) onNavigateToCountries()
     }
 
+
     SplashContent()
 }
 

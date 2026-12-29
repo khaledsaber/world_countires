@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -21,10 +23,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,12 +44,27 @@ import com.example.nativeapp.data.model.Country
 import com.example.nativeapp.ui.theme.NativeAppTheme
 import org.koin.androidx.compose.koinViewModel
 
+private const val LOAD_MORE_THRESHOLD = 5
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CountriesScreen(
     viewModel: CountriesViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
+
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            val info = listState.layoutInfo
+            val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: -1
+            info.totalItemsCount > 0 && lastVisible >= info.totalItemsCount - LOAD_MORE_THRESHOLD
+        }
+    }
+
+    LaunchedEffect(shouldLoadMore) {
+        if (shouldLoadMore) viewModel.loadNextPage()
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -57,7 +78,7 @@ fun CountriesScreen(
             )
         }
     ) { innerPadding ->
-        when(val state = uiState) {
+        when (val state = uiState) {
             CountriesUiState.Loading -> {
                 Box(
                     modifier = Modifier
@@ -70,19 +91,21 @@ fun CountriesScreen(
             }
 
             is CountriesUiState.Success -> CountryList(
-                countries = state.countries,
+                state = state,
+                listState = listState,
+                onRetryLoadMore = viewModel::retryLoadMore,
                 contentPadding = innerPadding
             )
 
-         is CountriesUiState.Error -> {
-             CenteredBox( innerPadding){
-                 Text(
-                     text = state.message,
-                     style = MaterialTheme.typography.bodyMedium,
-                     color = MaterialTheme.colorScheme.error
-                 )
-             }
-         }
+            is CountriesUiState.Error -> {
+                CenteredBox(innerPadding) {
+                    Text(
+                        text = state.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
         }
     }
 }
@@ -101,12 +124,16 @@ private fun CenteredBox(
         content()
     }
 }
+
 @Composable
 private fun CountryList(
-    countries: List<Country>,
+    state: CountriesUiState.Success,
+    listState: LazyListState,
+    onRetryLoadMore: () -> Unit,
     contentPadding: PaddingValues
 ) {
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             top = contentPadding.calculateTopPadding() + 8.dp,
@@ -116,8 +143,35 @@ private fun CountryList(
         ),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(countries, key = { it.commonName }) { country ->
+        items(state.countries, key = { it.commonName }) { country ->
             CountryItem(country = country)
+        }
+
+        if (state.isLoadingMore) {
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                }
+            }
+        }
+
+        state.loadMoreError?.let {
+            item {
+                TextButton(
+                    onClick = onRetryLoadMore,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Couldn't load more. Tap to retry",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
         }
     }
 }
@@ -165,6 +219,6 @@ private fun CountryItem(country: Country) {
 @Composable
 private fun CountryItemPreview() {
     NativeAppTheme {
-        CountryItem(Country(commonName = "France", officialName = "France", language = "French", flagEmoji = "🇫🇷", capital = "Paris"))
+        CountryItem(Country(commonName = "France", officialName = "French Republic", language = "French", flagEmoji = "🇫🇷", capital = "Paris"))
     }
 }

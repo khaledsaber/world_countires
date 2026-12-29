@@ -7,13 +7,12 @@ interface CountriesApi {
 
     @GET("countries/v5")
     suspend fun getCountries(
-        @Query("limit") limit: Int = 100,
+        @Query("limit") limit: Int = 10,
         @Query("offset") offset: Int = 0,
         @Query("response_fields") fields: String = "names,capitals,languages,flag"
     ): CountriesResponse
 
     companion object {
         const val BASE_URL = "https://api.restcountries.com/"
-        const val PAGE_SIZE = 100
     }
 }

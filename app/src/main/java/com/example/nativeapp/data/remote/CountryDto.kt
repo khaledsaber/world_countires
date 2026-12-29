@@ -10,7 +10,13 @@ data class CountriesResponse(
 
 @Serializable
 data class DataPayload(
-    val objects: List<CountryDto> = emptyList()
+    val objects: List<CountryDto> = emptyList(),
+    val meta: MetaDto = MetaDto()
+)
+
+@Serializable
+data class MetaDto(
+    val total: Int = 0
 )
 
 @Serializable
@@ -24,7 +30,7 @@ data class CountryDto(
 @Serializable
 data class NamesDto(
     val common: String = "",
-    val official :String = ""
+    val official: String = ""
 )
 
 @Serializable
@@ -44,7 +50,7 @@ data class FlagDto(
 )
 
 fun CountryDto.toDomain() = Country(
-    commonName    = names.common,
+    commonName = names.common,
     officialName = names.official,
     language = languages.joinToString(", ") { it.name }.ifEmpty { "—" },
     flagEmoji = flag.emoji,

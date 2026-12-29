@@ -19,7 +19,7 @@
       </SelectionState>
       <SelectionState runConfigName="MainActivity">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-12-22T18:01:22.164422900Z">
+        <DropdownSelection timestamp="2026-12-28T14:51:39.544059700Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="PhysicalDevice" identifier="serial=WGA6D6AAOVCQNVZ9" />

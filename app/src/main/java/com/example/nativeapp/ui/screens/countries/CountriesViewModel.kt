@@ -8,7 +8,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 sealed interface CountriesUiState {
@@ -18,7 +17,7 @@ sealed interface CountriesUiState {
 }
 
 class CountriesViewModel(
-    private val repository: CountryRepository = CountryRepository()
+    private val repository: CountryRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<CountriesUiState>(CountriesUiState.Loading)
@@ -31,7 +30,6 @@ class CountriesViewModel(
     private fun loadCountries() {
         viewModelScope.launch {
 
-            delay(2000)
             _uiState.value = try {
                 CountriesUiState.Success(repository.getCountries())
             } catch (e: Exception) {

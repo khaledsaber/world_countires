@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,19 +27,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.example.nativeapp.data.model.Country
 import com.example.nativeapp.ui.theme.NativeAppTheme
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CountriesScreen(
-    viewModel: CountriesViewModel = viewModel()
+    viewModel: CountriesViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -131,10 +134,13 @@ private fun CountryItem(country: Country) {
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = country.flagEmoji,
-                fontSize = 40.sp,
-                modifier = Modifier.size(48.dp)
+            AsyncImage(
+                model = country.flagUrl,
+                contentDescription = "${country.name} flag",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(width = 64.dp, height = 44.dp)
+                    .clip(RoundedCornerShape(4.dp))
             )
             Spacer(modifier = Modifier.width(16.dp))
             Column {
@@ -144,7 +150,9 @@ private fun CountryItem(country: Country) {
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = country.language,
+                    text = listOf(country.capital, country.language)
+                        .filter { it.isNotBlank() }
+                        .joinToString(" • "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -157,6 +165,6 @@ private fun CountryItem(country: Country) {
 @Composable
 private fun CountryItemPreview() {
     NativeAppTheme {
-        CountryItem(Country("France", "French", "🇫🇷", "Paris"))
+        CountryItem(Country(name = "France", language = "French", flagEmoji = "🇫🇷", capital = "Paris"))
     }
 }

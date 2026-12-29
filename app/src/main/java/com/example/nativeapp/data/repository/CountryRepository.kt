@@ -1,53 +1,33 @@
 package com.example.nativeapp.data.repository
 
 import com.example.nativeapp.data.model.Country
+import com.example.nativeapp.data.remote.CountriesApi
+import com.example.nativeapp.data.remote.toDomain
 
-class CountryRepository {
+interface CountryRepository {
+    suspend fun getCountries(): List<Country>
+}
 
-    fun getCountries(): List<Country> = countries
+class CountryRepositoryImpl(
+    private val api: CountriesApi
+) : CountryRepository {
 
-    private val countries = listOf(
-        Country("Argentina", "Spanish", "🇦🇷", "Buenos Aires"),
-        Country("Australia", "English", "🇦🇺", "Canberra"),
-        Country("Austria", "German", "🇦🇹", "Vienna"),
-        Country("Belgium", "Dutch, French, German", "🇧🇪", "Brussels"),
-        Country("Brazil", "Portuguese", "🇧🇷", "Brasília"),
-        Country("Canada", "English, French", "🇨🇦", "Ottawa"),
-        Country("China", "Mandarin", "🇨🇳", "Beijing"),
-        Country("Colombia", "Spanish", "🇨🇴", "Bogotá"),
-        Country("Czech Republic", "Czech", "🇨🇿", "Prague"),
-        Country("Denmark", "Danish", "🇩🇰", "Copenhagen"),
-        Country("Egypt", "Arabic", "🇪🇬", "Cairo"),
-        Country("Finland", "Finnish, Swedish", "🇫🇮", "Helsinki"),
-        Country("France", "French", "🇫🇷", "Paris"),
-        Country("Germany", "German", "🇩🇪", "Berlin"),
-        Country("Greece", "Greek", "🇬🇷", "Athens"),
-        Country("India", "Hindi, English", "🇮🇳", "New Delhi"),
-        Country("Indonesia", "Indonesian", "🇮🇩", "Jakarta"),
-        Country("Ireland", "Irish, English", "🇮🇪", "Dublin"),
-        Country("Italy", "Italian", "🇮🇹", "Rome"),
-        Country("Japan", "Japanese", "🇯🇵", "Tokyo"),
-        Country("Kenya", "Swahili, English", "🇰🇪", "Nairobi"),
-        Country("Mexico", "Spanish", "🇲🇽", "Mexico City"),
-        Country("Morocco", "Arabic, Berber", "🇲🇦", "Rabat"),
-        Country("Netherlands", "Dutch", "🇳🇱", "Amsterdam"),
-        Country("New Zealand", "English, Māori", "🇳🇿", "Wellington"),
-        Country("Nigeria", "English", "🇳🇬", "Abuja"),
-        Country("Norway", "Norwegian", "🇳🇴", "Oslo"),
-        Country("Poland", "Polish", "🇵🇱", "Warsaw"),
-        Country("Portugal", "Portuguese", "🇵🇹", "Lisbon"),
-        Country("Russia", "Russian", "🇷🇺", "Moscow"),
-        Country("Saudi Arabia", "Arabic", "🇸🇦", "Riyadh"),
-        Country("South Africa", "11 official languages", "🇿🇦", "Pretoria"),
-        Country("South Korea", "Korean", "🇰🇷", "Seoul"),
-        Country("Spain", "Spanish", "🇪🇸", "Madrid"),
-        Country("Sweden", "Swedish", "🇸🇪", "Stockholm"),
-        Country("Switzerland", "German, French, Italian, Romansh", "🇨🇭", "Bern"),
-        Country("Thailand", "Thai", "🇹🇭", "Bangkok"),
-        Country("Turkey", "Turkish", "🇹🇷", "Ankara"),
-        Country("Ukraine", "Ukrainian", "🇺🇦", "Kyiv"),
-        Country("United Kingdom", "English", "🇬🇧", "London"),
-        Country("United States", "English", "🇺🇸", "Washington, D.C."),
-        Country("Vietnam", "Vietnamese", "🇻🇳", "Hanoi")
-    )
+    override suspend fun getCountries(): List<Country> {
+        val countries = mutableListOf<Country>()
+        var offset = 0
+        var pages = 0
+        // Free plan caps limit at 100, so page through until a short page comes back
+        do {
+            val page = api.getCountries(limit = CountriesApi.PAGE_SIZE, offset = offset)
+                .data.objects
+            countries += page.map { it.toDomain() }
+            offset += CountriesApi.PAGE_SIZE
+            pages++
+        } while (page.size == CountriesApi.PAGE_SIZE && pages < MAX_PAGES)
+        return countries.sortedBy { it.commonName }
+    }
+
+    private companion object {
+        const val MAX_PAGES = 5
+    }
 }

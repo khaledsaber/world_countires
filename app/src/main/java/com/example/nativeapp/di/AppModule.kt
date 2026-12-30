@@ -5,12 +5,14 @@ import com.example.nativeapp.data.remote.CountriesApi
 import com.example.nativeapp.data.repository.CountryRepository
 import com.example.nativeapp.data.repository.CountryRepositoryImpl
 import com.example.nativeapp.ui.screens.countries.CountriesViewModel
+import com.example.nativeapp.ui.screens.detail.CountryDetailViewModel
 import com.example.nativeapp.ui.screens.splash.SplashViewModel
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -50,4 +52,8 @@ val appModule = module {
 
     viewModelOf(::CountriesViewModel)
     viewModelOf(::SplashViewModel)
+
+    viewModel { (code: String) -> CountryDetailViewModel(code, get()) }
+
+
 }

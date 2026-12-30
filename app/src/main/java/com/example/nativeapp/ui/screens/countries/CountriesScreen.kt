@@ -49,6 +49,7 @@ private const val LOAD_MORE_THRESHOLD = 5
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CountriesScreen(
+    onCountryClick: (String) -> Unit,
     viewModel: CountriesViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -93,6 +94,7 @@ fun CountriesScreen(
             is CountriesUiState.Success -> CountryList(
                 state = state,
                 listState = listState,
+                onCountryClick = onCountryClick,
                 onRetryLoadMore = viewModel::retryLoadMore,
                 contentPadding = innerPadding
             )
@@ -129,6 +131,7 @@ private fun CenteredBox(
 private fun CountryList(
     state: CountriesUiState.Success,
     listState: LazyListState,
+    onCountryClick: (String) -> Unit,
     onRetryLoadMore: () -> Unit,
     contentPadding: PaddingValues
 ) {
@@ -144,7 +147,10 @@ private fun CountryList(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(state.countries, key = { it.commonName }) { country ->
-            CountryItem(country = country)
+            CountryItem(
+                country = country,
+                onClick = { onCountryClick(country.code) }
+            )
         }
 
         if (state.isLoadingMore) {
@@ -176,9 +182,11 @@ private fun CountryList(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CountryItem(country: Country) {
+private fun CountryItem(country: Country, onClick: () -> Unit = {}) {
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
@@ -219,6 +227,6 @@ private fun CountryItem(country: Country) {
 @Composable
 private fun CountryItemPreview() {
     NativeAppTheme {
-        CountryItem(Country(commonName = "France", officialName = "French Republic", language = "French", flagEmoji = "🇫🇷", capital = "Paris"))
+        CountryItem(Country(code = "FR", commonName = "France", officialName = "French Republic", language = "French", flagEmoji = "🇫🇷", capital = "Paris"))
     }
 }

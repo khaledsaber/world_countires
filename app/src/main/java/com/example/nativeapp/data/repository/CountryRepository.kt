@@ -1,7 +1,9 @@
 package com.example.nativeapp.data.repository
 
 import com.example.nativeapp.data.model.Country
+import com.example.nativeapp.data.model.CountryDetail
 import com.example.nativeapp.data.remote.CountriesApi
+import com.example.nativeapp.data.remote.toDetail
 import com.example.nativeapp.data.remote.toDomain
 
 data class CountriesPage(
@@ -11,6 +13,7 @@ data class CountriesPage(
 
 interface CountryRepository {
     suspend fun getCountriesPage(limit: Int, offset: Int): CountriesPage
+    suspend fun getCountry(code: String): CountryDetail
 }
 
 class CountryRepositoryImpl(
@@ -24,4 +27,8 @@ class CountryRepositoryImpl(
             total = payload.meta.total
         )
     }
+
+    override suspend fun getCountry(code: String): CountryDetail =
+      api.getCountryByCode(code).data.objects.first().toDetail()
+
 }

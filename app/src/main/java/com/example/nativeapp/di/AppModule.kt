@@ -1,11 +1,17 @@
 package com.example.nativeapp.di
 
+import androidx.room3.Room
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.example.nativeapp.BuildConfig
+import com.example.nativeapp.data.local.AppDatabase
 import com.example.nativeapp.data.remote.CountriesApi
 import com.example.nativeapp.data.repository.CountryRepository
 import com.example.nativeapp.data.repository.CountryRepositoryImpl
+import com.example.nativeapp.data.repository.FavoritesRepository
+import com.example.nativeapp.data.repository.FavoritesRepositoryImpl
 import com.example.nativeapp.ui.screens.countries.CountriesViewModel
 import com.example.nativeapp.ui.screens.detail.CountryDetailViewModel
+import com.example.nativeapp.ui.screens.favorites.FavoritesViewModel
 import com.example.nativeapp.ui.screens.splash.SplashViewModel
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -55,5 +61,12 @@ val appModule = module {
 
     viewModel { (code: String) -> CountryDetailViewModel(code, get()) }
 
-
+    single {
+        Room.databaseBuilder<AppDatabase>(get(), "nativeapp.db")
+            .setDriver(BundledSQLiteDriver())
+            .build()
+    }
+    single { get<AppDatabase>().favoritesDao() }
+    singleOf(::FavoritesRepositoryImpl) bind FavoritesRepository::class
+    viewModelOf(::FavoritesViewModel)
 }
